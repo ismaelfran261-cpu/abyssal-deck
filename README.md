@@ -61,10 +61,11 @@ Si tocas las reglas del juego, mira el equilibrio con `npm run equilibrio`: jueg
 1. Crea una rama: `git switch -c nombre-del-cambio`
 2. Haz el cambio y pásale las pruebas.
 3. Súbela con `git push -u origin nombre-del-cambio` y abre un pull request.
+4. El dueño del juego lo revisa. Solo entra en `main` cuando lo aprueba.
 
 ## Publicar
 
-`npm run publicar` cambia la web que usan los jugadores; `npm run publicar -- --reglas` cambia además los permisos de la base de datos. Requiere que el dueño te dé acceso al proyecto `naipes-del-abismo` en Firebase y que hayas entrado con `npx firebase login`.
+`npm run publicar` cambia la web que usan los jugadores; `npm run publicar -- --reglas` cambia además los permisos de la base de datos. Solo publica el dueño del juego. Requiere acceso al proyecto `naipes-del-abismo` en Firebase y haber entrado con `npx firebase login`.
 
 Los correos que pueden abrir el panel no están en el repositorio. Para publicar las reglas, crea un archivo `cuentas.json` con la lista: `["correo1@gmail.com", "correo2@gmail.com"]`. Git lo ignora.
 
