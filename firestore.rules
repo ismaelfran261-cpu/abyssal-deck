@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Estos correos son de ejemplo: publicar.mjs pone los reales, que están en cuentas.json (no se sube).
+    // Solo las cuentas de esta lista leen, marcan y borran. Los jugadores solo pueden escribir lo suyo, con forma y tamaño limitados.
+    function equipo() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in ['dueno@example.com', 'colaborador@example.com'];
+    }
+    function txt(v, n) { return v is string && v.size() <= n; }
+    function num(v, a, b) { return v is int && v >= a && v <= b; }
+
+    match /partidas/{id} {
+      function valida(d) {
+        return d.keys().hasOnly(['j','n','h','ab','r','fl','rm','k','s','by','lv','mz','sk','rel','ini','d','v','t'])
+          && d.keys().hasAll(['j','n','h','ab','r','fl','rm','k','s','by','ini','t'])
+          && d.j is string && d.j.matches('^[a-z0-9]{16}$') && num(d.n, 1, 1000000)
+          && id == d.j + '_' + string(d.n)
+          && d.h in ['guardia','ladrona','alquimista'] && num(d.ab, 0, 5)
+          && d.r in ['sigue','gana','muere','sale'] && num(d.fl, 1, 5)
+          && num(d.rm, 0, 10000) && num(d.k, 0, 100000) && num(d.s, 0, 10000000)
+          && txt(d.by, 60) && num(d.lv, 0, 10000) && num(d.mz, 0, 10000)
+          && d.sk is list && d.sk.size() <= 40 && d.rel is list && d.rel.size() <= 40
+          && d.sk.join('').size() <= 800 && d.rel.join('').size() <= 800
+          && num(d.ini, 0, 99999999999999) && d.d in ['movil','compu'] && txt(d.v, 20)
+          && d.t == request.time;
+      }
+      allow read, delete: if equipo();
+      allow create: if valida(request.resource.data);
+      // una partida terminada ya no cambia
+      allow update: if valida(request.resource.data) && resource.data.r == 'sigue';
+    }
+    // El código es la llave: se puede abrir un guardado si se conoce, pero no se pueden listar
+    match /guardados/{codigo} {
+      function guardadoValido(d) {
+        return d.keys().hasOnly(['d','t']) && d.d is string && d.d.size() > 0 && d.d.size() <= 80000 && d.t == request.time;
+      }
+      allow get: if true;
+      allow create: if codigo.matches('^[a-z0-9]{12}$') && guardadoValido(request.resource.data);
+      allow update: if guardadoValido(request.resource.data);
+    }
+    // Cada cuenta de Google solo recuerda su código
+    match /cuentas/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['c','t']) && request.resource.data.c is string
+        && request.resource.data.c.matches('^[a-z0-9]{12}$') && request.resource.data.t == request.time;
+    }
+    match /comentarios/{id} {
+      allow read, delete: if equipo();
+      allow update: if equipo() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']);
+      allow create: if id.matches('^[a-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['j','ap','tipo','tx','ctx','v','t'])
+        && request.resource.data.j.matches('^[a-z0-9]{16}$')
+        && txt(request.resource.data.ap, 40) && txt(request.resource.data.tx, 1500) && request.resource.data.tx.size() > 0
+        && request.resource.data.tipo in ['comentario','error','idea']
+        && txt(request.resource.data.ctx, 20000) && txt(request.resource.data.v, 20)
+        && request.resource.data.t == request.time;
+    }
+  }
+}

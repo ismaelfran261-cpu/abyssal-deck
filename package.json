@@ -1,0 +1,16 @@
+{
+  "name": "abyssal-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "emulador": "node pruebas/emulador.mjs",
+    "servidor": "node pruebas/servidor.mjs",
+    "prueba": "node pruebas/estadisticas.mjs && node pruebas/nube.mjs",
+    "equilibrio": "node pruebas/simulador.cjs public/index.html 40 24",
+    "publicar": "node publicar.mjs"
+  },
+  "devDependencies": {
+    "firebase-tools": "^16.0.1",
+    "playwright": "^1.63.0"
+  }
+}
