@@ -6,6 +6,7 @@
     "emulador": "node pruebas/emulador.mjs",
     "servidor": "node pruebas/servidor.mjs",
     "prueba": "node pruebas/estadisticas.mjs && node pruebas/nube.mjs",
+    "tutorial": "node pruebas/tutorial.mjs",
     "equilibrio": "node pruebas/simulador.cjs public/index.html 40 24",
     "publicar": "node publicar.mjs"
   },

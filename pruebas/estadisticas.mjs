@@ -3,11 +3,11 @@ const b=await chromium.launch();const log=[];const ok=(n,c,x='')=>console.log(c?
 const FS='http://127.0.0.1:8080/v1/projects/demo-x/databases/(default)/documents';
 const todo=async c=>((await(await fetch(`${FS}/${c}?pageSize=300`,{headers:{Authorization:'Bearer owner'}})).json()).documents||[]);
 await fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-x/databases/(default)/documents',{method:'DELETE'});
-const nueva=async(o={})=>{const c=await b.newContext({viewport:{width:1200,height:900},...o});const p=await c.newPage();p.on('pageerror',e=>log.push('PAGEERR '+e.message));p.on('console',m=>['error','warning'].includes(m.type())&&!/fonts|ERR_/.test(m.text())&&log.push(m.text()));await p.route(/fonts\.g/,r=>r.abort());return p};
+const nueva=async(o={})=>{const c=await b.newContext({viewport:{width:1200,height:900},...o});/* con el tutorial ya visto */await c.addInitScript(()=>{localStorage['naipes-abismo']??='{"M":{"tu":1}}'});const p=await c.newPage();p.on('pageerror',e=>log.push('PAGEERR '+e.message));p.on('console',m=>['error','warning'].includes(m.type())&&!/fonts|ERR_/.test(m.text())&&log.push(m.text()));await p.route(/fonts\.g/,r=>r.abort());return p};
 const p=await nueva();await p.goto('http://127.0.0.1:5000/');await p.waitForSelector('#pie:not([hidden])');
 await p.screenshot({path:'capturas/s-inicio.png',fullPage:true});
 // juega al azar hasta morir varias veces, mismo click que un jugador
-const jugar=async(pg,n)=>pg.evaluate(async n=>{for(let i=0,f=0;i<4000&&f<n;i++){const q=[...document.querySelectorAll('#app [data-a]:not([disabled])')].filter(e=>!['help','deck','quit','snd','rel','noest','fb','hero','ab'].includes(e.dataset.a));if(!q.length)break;const e=q[Math.floor(Math.random()*q.length)];if(e.dataset.a==='title')f++;e.click();if(i%20===0)await new Promise(r=>setTimeout(r,20))}},n);
+const jugar=async(pg,n)=>pg.evaluate(async n=>{for(let i=0,f=0;i<4000&&f<n;i++){const q=[...document.querySelectorAll('#app [data-a]:not([disabled])')].filter(e=>!['help','deck','quit','tuto','snd','rel','noest','fb','hero','ab'].includes(e.dataset.a));if(!q.length)break;const e=q[Math.floor(Math.random()*q.length)];if(e.dataset.a==='title')f++;e.click();if(i%20===0)await new Promise(r=>setTimeout(r,20))}},n);
 await jugar(p,6);await p.waitForTimeout(2500);
 let d=await todo('partidas');ok('partidas guardadas',d.length>=6,d.length+' '+d.map(x=>x.fields.r.stringValue));ok('sin cola',await p.evaluate(()=>Object.keys(JSON.parse(localStorage['naipes-abismo']).M.q||{}).length)===0);
 console.log(JSON.stringify(d[0].fields).slice(0,700));

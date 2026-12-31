@@ -22,6 +22,7 @@ Dentro de `public/index.html`:
 - Entre `/*ENGINE*/` y `/*END*/` están las reglas, sin nada de pantalla. El simulador lee solo ese bloque.
 - `IC` contiene los iconos de objetos y reliquias; todo objeto o reliquia nuevo necesita el suyo. `frasco` existe como objeto y como reliquia: para reliquias se usa `icR`.
 - `EST` envía estadísticas y comentarios. `NUBE` guarda el progreso entre navegadores.
+- `TUT` es el tutorial: una partida guiada que arranca sola la primera vez, con cartas y puertas fijas que usa las reglas de verdad. Los pasos y sus textos están en la lista `P`. No cuenta para estadísticas, rangos ni nube. Si cambias las reglas, revisa que sus textos sigan siendo ciertos.
 - Lo que llega de la nube pasa por `sano()`, porque termina en `innerHTML`. No lo quites: evita que un guardado ajeno ejecute código.
 
 ## Ver el juego en tu computadora
@@ -53,6 +54,8 @@ npm run prueba
 ```
 
 Cada línea debe empezar por `OK`. La prueba de nube deja dos avisos «no se pudo abrir» al final: son del guardado dañado que prueba a propósito.
+
+Para el tutorial basta el servidor, sin emulador: `npm run tutorial` lo juega entero en tamaño de móvil y de computadora.
 
 Si tocas las reglas del juego, mira el equilibrio con `npm run equilibrio`: juega 40 partidas por héroe, tarda cerca de un minuto y muestra el porcentaje de victorias.
 
