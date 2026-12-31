@@ -1022,7 +1022,7 @@ const juega=(i,w=0)=>({m:(a,d)=>a==='play'&&+d.i===i&&(+d.w||0)===w,q:`[data-a=p
 const libre={libre:1,m:a=>['play','slot','use','sell'].includes(a),fin:()=>S.scr!=='room'};
 /* t título, x texto, m acción permitida, q qué se resalta, pre lo que se prepara al llegar al paso */
 const P=[
-{t:'Esto es una sala',x:'Cada carta es algo que tienes delante: monstruos, armas, pociones. Resuelve <b>todas menos una</b>, en el orden que quieras. La que dejes pasa contigo a la sala siguiente.',...sigue},
+{t:'Aprende a jugar',x:'Son 4 salas cortas. Si ya sabes jugar, toca <b>Saltar</b>.<br>Esto es una sala: cada carta es un monstruo, un arma o una ayuda. Resuelve <b>todas menos una</b>, en el orden que quieras. La que dejes pasa contigo a la sala siguiente.',...sigue},
 {t:'Pelea a puño',x:'Las cartas ♠ y ♣ son monstruos. Todavía no tienes arma, así que pierdes tanta vida como su valor. El botón siempre avisa cuánto.',...juega(0)},
 {t:'Equipa un arma',x:'Las cartas ♦ son armas. Llevas una a la vez: si equipas otra, pierdes la anterior.',...juega(1)},
 {t:'Ataca con el arma',x:'El arma resta su valor al del monstruo. Contra este 8, tu 5 deja el golpe en 3.',...juega(2,1)},
@@ -1046,7 +1046,7 @@ const P=[
 const SEMILLA=9,on=()=>!!S&&S.tut!=null;let visto=-1;const paso=()=>on()?P[S.tut]:null;
 const foto=()=>{const{foto:_,...s}=S;S.foto=JSON.stringify(s)};
 return{on,P,
-nuevo(){S=newRun('guardia',0,1);Object.assign(S,{tut:0,rel:[],len:4,rf:-99,gold:5,xp:21,ef:null,log:'Bienvenido al abismo.',uid:0,room:[],lv:0});S.all=CARTAS().map(c=>({...c,id:++S.uid}));S.dk=S.all.filter(c=>c.s!=='k').map(({z,id,own,...c})=>c);S.deck=S.all.map(c=>({...c}));S.room=S.deck.splice(0,4).map(c=>({...c,nw:1}))},
+nuevo(){S=newRun('guardia',0,1);Object.assign(S,{tut:0,rel:[],len:4,rf:-99,gold:5,xp:21,ef:null,log:'Entras al abismo.',uid:0,room:[],lv:0});S.all=CARTAS().map(c=>({...c,id:++S.uid}));S.dk=S.all.filter(c=>c.s!=='k').map(({z,id,own,...c})=>c);S.deck=S.all.map(c=>({...c}));S.room=S.deck.splice(0,4).map(c=>({...c,nw:1}))},
 deja(a,d){if(!on()||['help','deck','rel','snd','quit','fb','noest'].includes(a))return 1;if(S.scr==='tutfin')return a==='title'||a==='start';if(help||dv)return 0;const p=paso();return p&&p.m(a,d)},
 /* después de cada acción: avanza de paso, o repite la sala si caíste */
 tras(a,d){if(!on()||S.scr==='tutfin')return;const p=paso();
@@ -1243,10 +1243,10 @@ const cuento=s=>`<b>${HE[s.h]?HE[s.h][0]:'Héroe'}</b><br>Piso ${(+s.fl||0)+1} d
 function elegir(l,r){return new Promise(ok=>{eligiendo=1;app.inert=$('pie').inert=true;P.hidden=false;P.innerHTML=`<h2 id="nuh">Hay dos partidas en curso</h2><p>¿Con cuál sigues? La otra se pierde. Tus rangos, cartas y victorias se conservan en los dos casos.</p><button class="sec" id="nu-l"><small>Este navegador</small><br>${cuento(l)}</button><button class="sec" id="nu-r"><small>La nube</small><br>${cuento(r)}</button>`;$('nu-l').focus();const fin=x=>{eligiendo=0;app.inert=$('pie').inert=false;P.hidden=true;ok(x)};$('nu-l').onclick=()=>fin(l);$('nu-r').onclick=()=>fin(r)})}
 /* junta lo local con lo de la nube y deja lo local pendiente de subir */
 async function juntar(p){let l=viva(S),r=viva(p.S);const muerta=(s,m)=>s&&s.rid&&(m.fi||[]).includes(s.rid);if(muerta(l,p.M))l=null;if(muerta(r,M))r=null;let s;
-if(l&&r)s=l.rid&&l.rid===r.rid?((l.ti||0)>(r.ti||0)?l:r):await elegir(l,r);else s=l||r||(viva(S)?null:S);
+if(l&&r)s=l.rid&&l.rid===r.rid?((l.ti||0)>(r.ti||0)?l:r):await elegir(l,r);else s=l||r||(viva(S)||!suya(S)?null:S);
 if(s===l&&s&&p.M.pid&&p.M.pid!==M.pid){s={...s};delete s.n}
 const m=unir(M,p.M);if(!poner(s,m))throw Error('no se pudo abrir');M.sy.d=(M.sy.d||0)+1;save()}
-async function sinc(){if(!cfg()||!M.sy||ocupado||TUT.on())return;ocupado=1;clearTimeout(tm);tm=0;try{for(let i=0;i<4&&M.sy;i++){const c=M.sy.c;
+async function sinc(){if(!cfg()||!M.sy||ocupado||TUT.on()&&!M.sy.d)return;ocupado=1;clearTimeout(tm);tm=0;try{for(let i=0;i<4&&M.sy;i++){const c=M.sy.c;
 if(M.sy.d){const d=M.sy.d,u=await escribir('guardados/'+c,{d:paquete()},M.sy.u);if(!M.sy||M.sy.c!==c)break;if(u){M.sy.u=u;if(M.sy.d===d)M.sy.d=0;ultimo=Date.now();save();break}
 const n=await leer('guardados/'+c);if(!n){M.sy.u='';continue}await juntar(abrirPaquete(n.f));M.sy.u=n.u;save();continue}
 const n=await leer('guardados/'+c);if(!M.sy||M.sy.c!==c)break;if(!n){M.sy.u='';M.sy.d=1;continue}if(n.u===M.sy.u){ultimo=Date.now();break}if(M.sy.d)continue;const p=abrirPaquete(n.f);if(poner(p.S,p.M)){M.sy.u=n.u;ultimo=Date.now();save();toast('Progreso traído de la nube')}break}
@@ -1283,7 +1283,8 @@ return{cambio,recibir(){const h=/^#c=([a-z0-9]{12})$/.exec(location.hash);if(h){
 iniciar(){if(!cfg())return;estado();if(M.sy&&M.sy.c===pide)pide='';if(pide){msg='';pintar();P.hidden=false;P.querySelector('button').focus()}else sinc()}}})();
 
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S,M}));
-const go=d=>{load(d);EST.recibir();NUBE.recibir();applyAu();draw();EST.iniciar().then(NUBE.iniciar)};if(hot&&hot.ready)hot.ready(go);else go(hot&&hot.data);
+/* a quien llega por primera vez le arranca el tutorial, salvo que traiga su progreso con un código */
+const go=d=>{load(d);const trae=/^#c=/.test(location.hash);EST.recibir();NUBE.recibir();if(!S&&!M.runs&&!M.tu&&!M.sy&&!trae)TUT.nuevo();applyAu();draw();EST.iniciar().then(NUBE.iniciar)};if(hot&&hot.ready)hot.ready(go);else go(hot&&hot.data);
 }
 </script>
 

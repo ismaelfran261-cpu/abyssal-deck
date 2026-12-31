@@ -4,7 +4,7 @@ const b=await chromium.launch(),ok=(n,c,x='')=>{console.log(c?'OK ':'MAL',n,x);i
 const est=p=>p.evaluate(()=>JSON.parse(localStorage['naipes-abismo']));
 await Promise.all([['movil',{viewport:{width:360,height:740},hasTouch:true,isMobile:true}],['compu',{viewport:{width:1200,height:800}}]].map(async([nom,vp])=>{
 const err=[],p=await(await b.newContext(vp)).newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>err.push(e.message));p.on('console',m=>m.type()==='warning'&&err.push(m.text()));await p.route(/fonts\.g/,r=>r.abort());
-await p.goto('http://127.0.0.1:5001/');await p.screenshot({path:`capturas/t-${nom}-inicio.png`,fullPage:true});await p.click('[data-a=tuto]');
+await p.goto('http://127.0.0.1:5001/');await p.screenshot({path:`capturas/t-${nom}-inicio.png`,fullPage:true});ok(nom+': arranca solo',await p.isVisible('.guia'));
 let muere=nom==='compu',ultimo=-1,tapado=[],fuera=[];
 for(let n=0;n<60;n++){const{S}=await est(p);if(S.scr==='tutfin')break;
 if(S.tut!==ultimo){ultimo=S.tut;await p.waitForTimeout(450);await p.screenshot({path:`capturas/t-${nom}-${String(S.tut+1).padStart(2,'0')}.png`});
@@ -15,5 +15,5 @@ const q=p.locator('.aqui, .guia [data-a=tuto-ok]').first();if(await q.count())aw
 const{S,M}=await est(p);await p.screenshot({path:`capturas/t-${nom}-fin.png`,fullPage:true});
 ok(nom+': llega al final',S.scr==='tutfin',S.scr+' '+S.tut);ok(nom+': no cuenta como partida',!M.runs&&!M.best&&!Object.keys(M.xp).length&&!Object.keys(M.st).length&&!M.sn);ok(nom+': nada tapado',!tapado.length,tapado);ok(nom+': sin desborde',!fuera.length,fuera);
 await p.click('[data-a=start]');const f=await est(p);ok(nom+': empieza una partida normal',f.M.runs===1&&f.S.tut==null&&!await p.$('.guia'));
-await p.click('[data-a=quit]');await p.click('[data-a=quit]');await p.click('[data-a=tuto]');await p.click('[data-a=quit]');await p.click('[data-a=quit]');ok(nom+': se puede repetir y saltar',!(await est(p)).S);ok(nom+': sin errores',!err.length,err.slice(0,3))}));
+await p.click('[data-a=quit]');await p.click('[data-a=quit]');await p.click('[data-a=tuto]');await p.click('[data-a=quit]');await p.click('[data-a=quit]');ok(nom+': se puede repetir y saltar',!(await est(p)).S);await p.reload();ok(nom+': no vuelve a salir solo',!await p.isVisible('.guia'));ok(nom+': sin errores',!err.length,err.slice(0,3))}));
 await b.close();
