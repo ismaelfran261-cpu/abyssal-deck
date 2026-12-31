@@ -7,7 +7,7 @@ const nueva=async(o={})=>{const c=await b.newContext({viewport:{width:1200,heigh
 const p=await nueva();await p.goto('http://127.0.0.1:5000/');await p.waitForSelector('#pie:not([hidden])');
 await p.screenshot({path:'capturas/s-inicio.png',fullPage:true});
 // juega al azar hasta morir varias veces, mismo click que un jugador
-const jugar=async(pg,n)=>pg.evaluate(async n=>{for(let i=0,f=0;i<4000&&f<n;i++){const q=[...document.querySelectorAll('#app [data-a]:not([disabled])')].filter(e=>!['help','deck','quit','snd','rel','noest','fb','hero','ab'].includes(e.dataset.a));if(!q.length)break;const e=q[Math.floor(Math.random()*q.length)];if(e.dataset.a==='title')f++;e.click();if(i%20===0)await new Promise(r=>setTimeout(r,20))}},n);
+const jugar=async(pg,n)=>pg.evaluate(async n=>{for(let i=0,f=0;i<4000&&f<n;i++){const q=[...document.querySelectorAll('#app [data-a]:not([disabled])')].filter(e=>!['help','deck','quit','tuto','snd','rel','noest','fb','hero','ab'].includes(e.dataset.a));if(!q.length)break;const e=q[Math.floor(Math.random()*q.length)];if(e.dataset.a==='title')f++;e.click();if(i%20===0)await new Promise(r=>setTimeout(r,20))}},n);
 await jugar(p,6);await p.waitForTimeout(2500);
 let d=await todo('partidas');ok('partidas guardadas',d.length>=6,d.length+' '+d.map(x=>x.fields.r.stringValue));ok('sin cola',await p.evaluate(()=>Object.keys(JSON.parse(localStorage['naipes-abismo']).M.q||{}).length)===0);
 console.log(JSON.stringify(d[0].fields).slice(0,700));
